@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A little something for you 💌</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Trebuchet MS", system-ui, sans-serif;
+    background: linear-gradient(160deg, #ffdde8, #ffc1d6 45%, #d9c8ff);
+    color: #4a1535; min-height: 100vh; min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; text-align: center; overflow-x: hidden;
+  }
+  .screen {
+    display: none; width: 100%; max-width: 420px; background: #fffafc;
+    border-radius: 28px; padding: 32px 22px; position: relative; z-index: 2;
+    box-shadow: 0 18px 50px rgba(120, 20, 80, .2);
+  }
+  .screen.active { display: block; animation: pop .45s ease; }
+  @keyframes pop { from { opacity: 0; transform: scale(.85); } }
+  h1 { font-size: 1.7rem; margin-bottom: 12px; line-height: 1.25; }
+  p { font-size: 1.05rem; line-height: 1.5; margin-bottom: 16px; }
+  .big { font-size: 5rem; line-height: 1.2; display: inline-block; animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(4deg); } }
+  button, .btn {
+    font: inherit; font-weight: bold; border: 0; border-radius: 99px;
+    padding: 13px 26px; margin: 6px; cursor: pointer; display: inline-block;
+    background: #e8336d; color: #fff; text-decoration: none;
+    touch-action: manipulation;
+  }
+  .soft { background: #eadcf5; color: #4a1535; }
+  .photo { max-width: 100%; max-height: 220px; border-radius: 18px; margin-bottom: 12px; object-fit: cover; }
+  #musicBtn { position: fixed; top: 12px; right: 12px; z-index: 5; padding: 8px 12px; margin: 0; font-size: 1.1rem; }
+  #arena {
+    position: relative; height: 300px; background: #ffeaf2; border-radius: 20px;
+    overflow: hidden; margin-bottom: 8px;
+  }
+  .target { position: absolute; background: none; padding: 6px; margin: 0; font-size: 2.4rem; }
+  .card {
+    min-height: 150px; display: flex; align-items: center; justify-content: center;
+    background: #ffeaf2; border-radius: 20px; padding: 20px; margin-bottom: 12px;
+    font-size: 1.15rem; line-height: 1.5;
+  }
+  #answers { min-height: 150px; }
+  #noBtn { transition: transform .25s ease; }
+  input[type=range] { width: 100%; accent-color: #e8336d; margin: 8px 0; }
+  .choices button { background: #eadcf5; color: #4a1535; }
+  .choices button.picked { background: #e8336d; color: #fff; }
+  .fall { position: fixed; top: -40px; pointer-events: none; z-index: 1; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .big { animation: none; } }
+</style>
+</head>
+<body>
+<button id="musicBtn" hidden aria-label="Toggle music">🎵</button>
+
+<section class="screen active" id="s1">
+  <div class="big">💌</div>
+  <h1>Psst… <span class="herName"></span>!</h1>
+  <p>Someone made this just for you. Open it only if you're ready to smile.</p>
+  <button data-go="s2">Open it ✨</button>
+</section>
+
+<section class="screen" id="s2">
+  <h1>Security check 🕵🏾</h1>
+  <p id="checkText">Are you the one and only <span class="herName"></span>?</p>
+  <button data-go="s3">Yes, that's me 💁🏾‍♀️</button>
+  <button class="soft" id="notHer">No</button>
+</section>
+
+<section class="screen" id="s3">
+  <h1>Catch my heart 💘</h1>
+  <p>Tap it 5 times. It's a bit shy. <br><b id="score">0 / 5</b></p>
+  <div id="arena"><button class="target" id="heart" aria-label="heart">💖</button></div>
+</section>
+
+<section class="screen" id="s4">
+  <h1>You caught it! 🥹</h1>
+  <p>Now, a few things you should know…</p>
+  <img class="photo" id="photoA" alt="" hidden>
+  <div class="card" id="reason" aria-live="polite"></div>
+  <button id="nextReason">Tell me more 👀</button>
+</section>
+
+<section class="screen" id="s5">
+  <h1>Quick question 📏</h1>
+  <p>How much do you like me? Be honest.</p>
+  <div class="big" id="face">🙂</div>
+  <input type="range" id="meter" min="0" max="100" value="30" aria-label="How much do you like me">
+  <p id="meterText">Hmm. Drag it a little higher…</p>
+  <button data-go="s6">Lock it in 🔒</button>
+</section>
+
+<section class="screen" id="s6">
+  <div class="big">🌹</div>
+  <h1><span class="herName"></span>, will you be my girlfriend?</h1>
+  <p id="plea">Asking again, 100% serious this time. 😄</p>
+  <audio id="voice" controls hidden style="width:100%;margin-bottom:12px"></audio>
+  <div id="answers">
+    <button id="yesBtn">YES! 💕</button>
+    <button class="soft" id="noBtn">No 🙈</button>
+  </div>
+</section>
+
+<section class="screen" id="think">
+  <div class="big">🤗</div>
+  <h1>That's okay</h1>
+  <p>No pressure at all. Your honest answer matters more to me than a quick one. Let's talk whenever you're ready.</p>
+  <a class="btn" id="thinkLink">Send him a message 💬</a>
+  <button class="soft" data-go="s6">Back to the question</button>
+</section>
+
+<section class="screen" id="yes">
+  <div class="big">🥳</div>
+  <h1>SHE SAID YES!!!</h1>
+  <p id="happy"></p>
+  <p>Best answer ever. Now pick our first date as a couple:</p>
+  <div class="choices">
+    <button>🍦 Ice cream</button>
+    <button>🥣 Greek yoghurt date</button>
+    <button>🍞 Bread and Coke date</button>
+    <button>🎬 Movie</button>
+    <button>🎁 Surprise me</button>
+  </div>
+  <p id="dateText"></p>
+  <a class="btn" id="yesLink">Tell him the good news 💌</a>
+</section>
+
+<script>
+// ========= EDIT THESE =========
+const HER_NAME = "Nimat";
+const MY_NAME = "Taofik";
+const WHATSAPP = "2349160208544"; // your number with country code, digits only, e.g. "234XXXXXXXXXX"
+const PHOTO = "eyes.jpg"; // optional: photo file uploaded next to index.html, e.g. "us.jpg"
+const MUSIC = "song.mp3"; // song file uploaded next to index.html
+const VOICE = ""; // optional: voice note file uploaded next to index.html, e.g. "note.mp3"
+const REASONS = [
+  "You saw me months ago and liked me, and I had no idea. I'm so glad you texted me. 📱",
+  "That weird thing you do, opening your eyes SO wide when you're really focused and I try to distract you? So funny. And very attractive. 👀",
+  "Do you remember this photo I took of you on FaceTime? 📸 I love it because it reminds me of the first time we ever video called. I was just so happy to see you and hear from you that day. 🥰",
+  "And that look you get when you're thinking about something? Especially when you start looking at the ceiling. I find it so cute. 🤔",
+  "The parts of you that make you feel unlovable? I love you in spite of them. I wish I could hug you until you believe it. 🫂",
+  "You liked me first. I like you a lot too. 💓",
+  "Remember when I asked you out while we were hanging out, and you thought I was joking? 😂 I made a whole website. I'm NOT joking."
+];
+// ==============================
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".herName").forEach(e => e.textContent = HER_NAME);
+if (PHOTO) $("photoA").src = PHOTO;
+if (VOICE) { const v = $("voice"); v.src = VOICE; v.hidden = false; }
+
+// Music (browsers need a tap to start sound, so it begins on "Open it")
+if (MUSIC) {
+  const au = new Audio(MUSIC); au.loop = true; au.volume = .45;
+  const mb = $("musicBtn"); mb.hidden = false;
+  mb.onclick = () => {
+    if (au.paused) { au.play().catch(() => {}); mb.textContent = "🎵"; }
+    else { au.pause(); mb.textContent = "🔇"; }
+  };
+  document.querySelector('#s1 button').addEventListener("click", () => {
+    au.play().then(() => { mb.textContent = "🎵"; }).catch(() => { mb.textContent = "🔇"; });
+  });
+}
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  window.scrollTo(0, 0);
+  if (id === "s3") moveHeart();
+  if (id === "s4") typeReason();
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+
+$("notHer").onclick = () => $("checkText").textContent =
+  "Nice try 😂 That face can only belong to " + HER_NAME + ".";
+
+// Game
+let score = 0;
+function moveHeart() {
+  const a = $("arena"), h = $("heart");
+  h.style.left = Math.random() * (a.clientWidth - h.offsetWidth) + "px";
+  h.style.top = Math.random() * (a.clientHeight - h.offsetHeight) + "px";
+}
+$("heart").onclick = () => {
+  score++;
+  $("score").textContent = score + " / 5";
+  burst(8);
+  if (score >= 5) { show("s4"); score = 0; $("score").textContent = "0 / 5"; }
+  else moveHeart();
+};
+setInterval(() => { if ($("s3").classList.contains("active")) moveHeart(); }, 1300);
+
+// Reasons
+let r = 0, typer;
+function typeReason() {
+  clearInterval(typer);
+  $("photoA").hidden = !(PHOTO && r === 2); // photo only on the FaceTime card
+  const el = $("reason"), chars = Array.from(REASONS[r]); let i = 0;
+  el.textContent = "";
+  typer = setInterval(() => {
+    el.textContent = chars.slice(0, ++i).join("");
+    if (i >= chars.length) clearInterval(typer);
+  }, 28);
+}
+$("nextReason").onclick = () => {
+  if (r === REASONS.length - 1) return show("s5");
+  r++; typeReason();
+  if (r === REASONS.length - 1) $("nextReason").textContent = "Go on… 💓";
+};
+
+// Love meter
+$("meter").oninput = e => {
+  const v = +e.target.value;
+  $("face").textContent = v < 35 ? "🙂" : v < 65 ? "😊" : v < 90 ? "🥰" : "🤩";
+  $("meterText").textContent = v < 35 ? "Hmm. Drag it a little higher…"
+    : v < 65 ? "Okayyy, we're getting somewhere."
+    : v < 90 ? "I'm blushing!" : "MAXIMUM LEVEL. I knew it! 🎉";
+};
+
+// The runaway "No": dodges 5 times, then becomes a real choice
+const pleas = ["Oops, it slipped 😅", "Still think I'm joking? 😂", "I'll share my snacks with you 🍫",
+  "Even the button doesn't want you to press it 😂", "Okay, okay. You can press it now."];
+let dodges = 0;
+$("noBtn").onclick = () => {
+  if (dodges >= pleas.length) return show("think");
+  const x = (Math.random() - .5) * 180, y = Math.random() * 80;
+  $("noBtn").style.transform = `translate(${x}px, ${y}px)`;
+  $("plea").textContent = pleas[dodges++];
+  $("yesBtn").style.fontSize = (1 + dodges * .12) + "rem";
+  if (dodges === pleas.length) {
+    $("noBtn").style.transform = "none";
+    $("noBtn").textContent = "Let me think 💭";
+  }
+};
+
+// Yes
+function waLink(msg) {
+  return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+}
+$("thinkLink").href = waLink(`Hey ${MY_NAME}, I saw your website. Can we talk? 💬`);
+$("yesLink").href = waLink(`YES ${MY_NAME}, I'll be your girlfriend! 💕`);
+
+$("yesBtn").onclick = () => {
+  show("yes");
+  $("happy").textContent = MY_NAME + " is the happiest person alive right now 🥹 Screenshot this!";
+  burst(80);
+  setInterval(() => burst(4), 700);
+};
+document.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".choices button").forEach(x => x.classList.toggle("picked", x === b));
+  $("dateText").textContent = "It's a date! " + b.textContent;
+  $("yesLink").href = waLink(`YES ${MY_NAME}, I'll be your girlfriend! 💕 First date: ${b.textContent}`);
+});
+
+// Falling hearts
+function burst(n) {
+  const icons = ["💖", "💕", "🌸", "✨", "🎉"];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span");
+    s.className = "fall";
+    s.textContent = icons[Math.floor(Math.random() * icons.length)];
+    s.style.left = Math.random() * 95 + "vw";
+    s.style.fontSize = 14 + Math.random() * 22 + "px";
+    s.style.animationDuration = 2 + Math.random() * 3 + "s";
+    document.body.appendChild(s);
+    s.onanimationend = () => s.remove();
+  }
+}
+</script>
+</body>
+</html>
